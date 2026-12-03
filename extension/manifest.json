@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "本地 2FA 填码",
+  "version": "1.2.1",
+  "description": "本地加密保存 TOTP，按精确站点与账号一键填码。",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "background": {"service_worker": "worker.js", "type": "module"},
+  "action": {"default_popup": "popup.html", "default_title": "本地 2FA 填码"},
+  "commands": {"_execute_action": {"suggested_key": {"default": "Alt+Shift+Y"}}},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"}
+}

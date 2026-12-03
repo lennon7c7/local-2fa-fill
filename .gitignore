@@ -1,0 +1,7 @@
+node_modules/
+artifacts/
+test-profile/
+artifacts/*.zip
+artifacts/failure.png
+artifacts/test-encrypted-backup.json
+tests/probe.mjs

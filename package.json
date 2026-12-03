@@ -1,0 +1,8 @@
+{
+  "name": "local-2fa-fill",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test tests/core.test.js", "test:browser": "node tests/browser.mjs"},
+  "devDependencies": {"playwright": "1.58.2"}
+}
