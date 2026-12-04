@@ -22,7 +22,7 @@ export function normalizeEntry(input) {
     e.digits = Number(u.searchParams.get('digits') || 6); e.period = Number(u.searchParams.get('period') || 30);
   }
   const u = new URL(e.site);
-  if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash || (u.pathname !== '/' && u.pathname !== '')) throw Error('站点须为 HTTPS 来源；路径另填');
+  if (!['https:','http:'].includes(u.protocol) || u.username || u.password || u.search || u.hash || (u.pathname !== '/' && u.pathname !== '')) throw Error('站点须为 HTTP 或 HTTPS 来源；路径另填');
   e.site = u.origin;
   if (!e.account || e.account.length > 200) throw Error('请填写账号（最多 200 字）');
   if (!e.path.startsWith('/') || /[?#\\%]/.test(e.path) || e.path.includes('..') || e.path.length > 500) throw Error('路径须以 / 开头，不含查询参数、转义或 ..');

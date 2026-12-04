@@ -1,6 +1,6 @@
 // Injected only after a toolbar gesture; top frame only. Never read passwords or page text.
 export function pageAction(expectedUrl, code = null, expectedAccounts = null, policy = {}) {
-  if (location.href !== expectedUrl || location.protocol !== 'https:') return {error:'页面已跳转或不在授权范围，请重新打开扩展'};
+  if (location.href !== expectedUrl || !['http:','https:'].includes(location.protocol)) return {error:'页面已跳转或不在授权范围，请重新打开扩展'};
   const visible = el => { const s = getComputedStyle(el); return !el.disabled && !el.readOnly && s.visibility === 'visible' && s.display !== 'none' && el.getClientRects().length > 0 && Number(s.opacity) !== 0; };
   const accounts = [...new Set([...document.querySelectorAll('input[autocomplete="username"], input[type="email"], input[name="username"], input[name="email"]')].filter(el => el.type !== 'password' && visible(el)).map(el => el.value.trim()).filter(Boolean))].sort();
   const all = [...document.querySelectorAll('input')].filter(el => ['text','tel','number',''].includes(el.type) && visible(el));

@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-A Chrome extension for personal use. It picks the right TOTP entry by exact site, optional path and login account, and fills the code after one confirmation click. Secrets are encrypted on your device and the vault locks five minutes after unlocking. Current version 1.2.1: no runtime dependencies, no network access, no cloud sync.
+A Chrome extension for personal use. It picks the right TOTP entry by exact site, optional path and login account, and fills the code after one confirmation click. Secrets are encrypted on your device and the vault locks five minutes after unlocking. Current version 1.3.0: supports HTTPS and HTTP sites, with no runtime dependencies, no network access and no cloud sync.
 
 The extension interface is currently Chinese only. This document quotes every button and field name in its original Chinese, so you can follow along without reading Chinese.
 
@@ -10,7 +10,7 @@ The extension interface is currently Chinese only. This document quotes every bu
 
 You need the TOTP secret or `otpauth://` link that the website showed when you set up an authenticator app. Your website password and an existing six-digit code cannot replace the secret. Keep your old authenticator app and the site's recovery codes until the new entry is confirmed working.
 
-1. Download `local-2fa-fill-1.2.1-extension.zip` from [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) and unzip it to a permanent folder. Open `chrome://extensions`, turn on **Developer mode** (开发者模式), click **Load unpacked** (加载已解压的扩展程序) and select the unzipped `extension` folder. Click the puzzle-piece icon in the toolbar and pin **本地 2FA 填码**.
+1. Download `local-2fa-fill-1.3.0-extension.zip` from [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) and unzip it to a permanent folder. Open `chrome://extensions`, turn on **Developer mode** (开发者模式), click **Load unpacked** (加载已解压的扩展程序) and select the unzipped `extension` folder. Click the puzzle-piece icon in the toolbar and pin **本地 2FA 填码**.
 2. Open the website you want to use, click the extension icon, and create a master password of at least 12 characters. The master password cannot be recovered.
 3. Expand **添加 / 编辑账号配置** (Add / edit account). For a page at `https://login.example.com:8443/login`, enter `https://login.example.com:8443` as the site and `/login` as the path. Enter your login account for that website, paste the TOTP secret or `otpauth://` link into the secret field, leave the other fields at their defaults, and click **加密保存** (Encrypt and save).
 4. Sign in to the website and go to the authenticator-code step. Click the extension, unlock, check the account shown, click **确认账号并填入** (Confirm account and fill), then submit the form yourself. If six separate input boxes are not detected, edit the entry and choose **分格验证码** (Split code boxes).
@@ -28,6 +28,14 @@ Code input type: choose **自动识别标准验证码框** (auto-detect) for a s
 
 This is a configuration-driven approach and does not promise zero-configuration support for every page. Cross-origin iframes, Shadow DOM, canvas inputs, SMS and push codes are not supported. When the MFA step no longer shows the account, the extension does not guess who signed in on the previous step. You must check the merchant ID, email and userId yourself before confirming. Entries with the same site and email but different merchants are never picked for you.
 
+## Using HTTP Sites
+
+Test projects without HTTPS can be configured in the same way. Under **添加 / 编辑账号配置**, enter the full `http://` origin in the site field, for example `http://192.0.2.10:8060`, then fill in the path, account and secret as usual. After saving, it works like any HTTPS entry.
+
+HTTP and HTTPS are two different sites: the scheme and the port are both part of the origin. An HTTPS entry never shows up on an HTTP page, and the same hostname with a different scheme or port needs its own entry. When nothing has been saved for an `http://` origin, that page gets no candidates at all. Typing an `http://` origin into the site field shows a warning in the form, and the candidate list marks such entries as "HTTP 未加密" (HTTP, not encrypted).
+
+Risk: HTTP is not encrypted. The code and the login details can be intercepted or altered on the network. The extension's local encryption only protects the secrets stored in your browser and does nothing for the page's transport. Use HTTP only for test projects or a trusted intranet, and use HTTPS for real accounts.
+
 ## Installation (about a minute)
 
 1. Unzip the package to a permanent location, for example `D:\Tools\local-2fa`. The extension runs from this folder, so do not move it afterwards.
@@ -39,7 +47,7 @@ This is a developer-mode package, not a store-signed CRX. Do not drag the ZIP in
 
 ## Initial Setup
 
-1. Open an HTTPS page, then click the extension in the toolbar. Set a master password of at least 12 characters, twice. It cannot be recovered. Keep it to yourself.
+1. Open an HTTP or HTTPS page, then click the extension in the toolbar. Set a master password of at least 12 characters, twice. It cannot be recovered. Keep it to yourself.
 2. Expand **添加 / 编辑账号配置** and enter the exact site, for example `https://accounts.example.com`. A different subdomain or port is a different site and needs its own entry.
 3. The path `/` matches the whole origin. `/login` matches `/login` and `/login/...` but not `/login-other`. Do not paste a full link with query parameters into the site field.
 4. Enter the login account shown on the page (exact match, case-sensitive). Paste the TOTP Base32 secret the site gave you, or the raw `otpauth://totp/...` link. That link contains the secret and must be kept just as private. For a bare secret the defaults are SHA-1, 6 digits, 30 seconds; adjust them to what the site requires. Parameters inside an `otpauth://` link take priority.
@@ -53,7 +61,7 @@ Open the page that asks for a code, click the extension, enter the master passwo
 
 The extension reads visible username/email input boxes to help identify the account. When exactly one account is shown, only entries that match it exactly are listed. When the page shows no account or several, all entries for that site are listed and you pick. It never reads passwords or scans the page text to guess who you are, and it relies on the page account only when it matches a stored entry exactly.
 
-Supported inputs: standard `autocomplete="one-time-code"` boxes and common otp/totp/2fa/verification_code/auth_code fields, plus six or eight single-character boxes that share one parent element. The account, the URL and the input boxes are checked again right before every fill. Look-alike domains, HTTP pages and subdomains without an entry never match. A box that already has a value is not overwritten; clear it and retry. Codes are not filled during the last three seconds of a period; wait and retry.
+Supported inputs: standard `autocomplete="one-time-code"` boxes and common otp/totp/2fa/verification_code/auth_code fields, plus six or eight single-character boxes that share one parent element. The account, the URL and the input boxes are checked again right before every fill. Look-alike domains, HTTP or HTTPS origins without an entry, and subdomains or ports without an entry never match. A box that already has a value is not overwritten; clear it and retry. Codes are not filled during the last three seconds of a period; wait and retry.
 
 Every fill is triggered by your click. The extension does not watch sites in the background and never submits a login form. The unlock lasts a fixed five minutes and is not extended by clicks. You can click **锁定** (Lock) at any time. The unlock is cleared when the browser session ends. Closing one window while Chrome keeps running in the background is not the end of the session.
 
@@ -69,7 +77,7 @@ Update: back up, replace the files in the `extension` folder at the same locatio
 
 - SMS and email codes, HOTP, push approvals, cross-origin iframes, Shadow DOM, canvas inputs and other non-standard controls are not supported. This version has no entry point for copying a code manually.
 - "No unique input box": switch to the actual code step and open the extension again. The extension never guesses between several code boxes.
-- No matching account: check the protocol, subdomain, port and path, and whether the account on the page matches the stored one exactly. Hidden or read-only account boxes are not used as identity evidence; check the candidate list.
+- No matching account: check the protocol (`http://` and `https://` are different sites), subdomain, port and path, and whether the account on the page matches the stored one exactly. Hidden or read-only account boxes are not used as identity evidence; check the candidate list.
 - "Cannot read the page": switch back to the page and click the **extension in the toolbar** again to get a temporary activeTab grant. Opening `popup.html` directly is not a supported way to use the extension.
 - The website rejects the code: check the secret and the SHA algorithm, digit count and period, and confirm your computer's clock is set automatically. Do not retry repeatedly and trigger the site's lockout.
 - Forgotten master password: there is no back door to unlock an old vault. Use your old authenticator or the site's recovery codes.
@@ -82,4 +90,4 @@ Installing needs only the `extension` folder. Playwright in the repository is fo
 
 ## Scope and License
 
-The public version supports HTTPS only and does not support HTTP intranet projects. Never upload browser profiles, backups, real accounts, TOTP secrets or codes. No license has been chosen for this project yet; publishing the code does not by itself grant an open-source license.
+Both HTTP and HTTPS pages are supported. Whether an HTTP site is allowed depends only on whether you saved an entry for it. Never upload browser profiles, backups, real accounts, TOTP secrets or codes. No license has been chosen for this project yet; publishing the code does not by itself grant an open-source license.

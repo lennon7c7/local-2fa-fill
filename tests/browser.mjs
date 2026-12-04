@@ -54,10 +54,30 @@ try{
  await check('空库恢复加密备份，错误密码拒绝且不改库',async()=>{const all=(await send('list')).entries;for(const e of all)assert.equal((await send('delete',{id:e.id})).ok,true);const wrong=await send('restore',{vault:backup,password:'wrong-password-123'});assert.equal(wrong.ok,false);assert.equal((await send('list')).entries.length,0);assert.equal((await send('restore',{vault:backup,password})).ok,true);assert.equal((await send('list')).entries.length,2);});
  await check('浏览器重启仍保留加密库，但必须重新解锁',async()=>{await context.close();context=await launch();await route();cdp=await context.browser().newBrowserCDPSession();({id:extensionId}=await cdp.send('Extensions.loadUnpacked',{path:path.resolve('extension')}));worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');page=context.pages()[0];await page.goto('https://login.example.test/otp');await grant();popup=null;await view();const s=await send('status');assert.equal(s.exists,true);assert.equal(s.unlocked,false);assert.equal((await send('list')).ok,false);await popup.locator('#password').fill(password);await popup.locator('#unlockButton').click();await popup.locator('#main').waitFor({state:'visible'});assert.equal((await send('list')).entries.length,2);});
  await check('无网页表单提交、无扩展页面异常',async()=>{assert.equal(errors.length,0,errors.join('\n'));assert.equal(await page.evaluate(()=>window.submissions),0);});
- await check('HTTP 页面不允许扫描或填码',async()=>{
-   await context.route('http://insecure.example.test/**',r=>r.fulfill({contentType:'text/html',body:fixture()}));
-   await page.goto('http://insecure.example.test/login');await grant();
-   const r=await send('scan',{tabId});assert.equal(r.ok,false);assert.match(r.error,/授权范围/);
+ await check('未配置的 HTTP 站点不借用同域 HTTPS 配置',async()=>{
+   await context.route('http://login.example.test/**',r=>r.fulfill({contentType:'text/html',body:fixture()}));
+   await page.goto('http://login.example.test/otp');await grant();
+   const s=await send('scan',{tabId});assert.equal(s.ok,true);assert.equal(s.entries.length,0);
+ });
+ await check('HTTP 站点按配置填码，路径、协议或端口不符时拒绝',async()=>{
+   assert.equal((await send('save',{entry:{site:'http://test.example.com:8060',path:'/login',account:'tester@example.com',secret}})).ok,true);
+   for(const origin of ['http://test.example.com:8060','http://test.example.com:8061','https://test.example.com:8060']) await context.route(origin+'/**',r=>r.fulfill({contentType:'text/html',body:fixture(undefined,'tester@example.com')}));
+   await page.goto('http://test.example.com:8060/login');await grant();
+   const s=await send('scan',{tabId});assert.equal(s.entries.length,1);assert.equal(s.supported,true);
+   const id=s.entries[0].id;assert.equal((await fill(id)).ok,true);
+   assert.match(await page.locator('#otp').inputValue(),/^\d{6}$/);
+   for(const url of ['http://test.example.com:8060/other','http://test.example.com:8061/login','https://test.example.com:8060/login']){
+     await page.goto(url);await grant();
+     assert.equal((await send('scan',{tabId})).entries.length,0,url);
+     assert.equal((await fill(id)).ok,false,url);
+     assert.equal(await page.locator('#otp').inputValue(),'',url);
+   }
+   assert.equal(await page.evaluate(()=>window.submissions),0);
+ });
+ await check('界面在站点为 HTTP 时提示未加密',async()=>{
+   await popup.locator('#addPanel').evaluate(el=>el.open=true);
+   await popup.locator('#site').fill('http://test.example.com:8060');await popup.locator('#httpWarning').waitFor({state:'visible'});
+   await popup.locator('#site').fill('https://test.example.com');await popup.locator('#httpWarning').waitFor({state:'hidden'});
  });
  await check('专用六格选择器不影响其他 HTTPS 网站',async()=>{
    await page.goto('https://login.example.test/otp');await grant();await page.setContent(fixture('<div>'+Array.from({length:6},()=>'<input class="two-factor-verify-input" maxlength="1">').join('')+'</div>'));

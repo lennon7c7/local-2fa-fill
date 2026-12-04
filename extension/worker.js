@@ -52,7 +52,7 @@ async function handle(m) {
   }
   if (m.type==='scan' || m.type==='fill') {
     const tab=await chrome.tabs.get(m.tabId);
-    if (!tab.url || !pagePolicy(tab.url)) throw Error('页面不在授权范围：仅支持 HTTPS，请重新点击工具栏扩展');
+    if (!tab.url || !pagePolicy(tab.url)) throw Error('页面不在授权范围：仅支持 HTTP/HTTPS 网页，请重新点击工具栏扩展');
     let page=await inspect(tab.id,tab.url);
     const selected=selectEntries(u.entries,tab.url,page.accounts);
     if (m.type==='scan') {
