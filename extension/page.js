@@ -11,7 +11,11 @@ export function pageAction(expectedUrl, code = null, expectedAccounts = null, po
     if(!targets.length)return {error:'配置的验证码输入框未找到，未填入'};
   }
   else if(policy?.otpMode==='split') targets=all.filter(el=>el.maxLength===1);
-  if (!targets.length && !policy?.otpSelector && policy?.otpMode!=='split') targets = all.filter(el => /^(otp|totp|2fa|verification[_-]?code|auth[_-]?code)$/i.test(el.name) || /^(otp|totp|2fa|verification[_-]?code|auth[_-]?code)$/i.test(el.id));
+  // Field names used by common sign-in pages (Google totpPin, Meta approvals_code, AWS mfaCode).
+  // Names that may mean a card CVV or a password-like second factor are left out on purpose.
+  const codeName = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const codeNames = new Set(['otp','totp','2fa','twofa','twofactor','twofactorcode','2facode','totpcode','totppin','otpcode','mfacode','otccode','onetimecode','verificationcode','authcode','approvalscode']);
+  if (!targets.length && !policy?.otpSelector && policy?.otpMode!=='split') targets = all.filter(el => codeNames.has(codeName(el.name)) || codeNames.has(codeName(el.id)));
   const split = targets.length >= 6 && targets.every(el => el.maxLength === 1) && targets.every(el => el.parentElement === targets[0].parentElement);
   if (code !== null) {
     if (JSON.stringify(accounts) !== JSON.stringify(expectedAccounts)) return {error:'页面账号已变化，请重新识别'};

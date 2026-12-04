@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-A Chrome extension for personal use. It picks the right TOTP entry by exact site, optional path and login account, and fills the code after one confirmation click. Secrets are encrypted on your device and the vault locks five minutes after unlocking. Current version 1.3.0: supports HTTPS and HTTP sites, with no runtime dependencies, no network access and no cloud sync.
+A Chrome extension for personal use. It picks the right TOTP entry by exact site, optional path and login account, and fills the code after one confirmation click. Secrets are encrypted on your device and the vault locks five minutes after unlocking. Current version 1.4.0: supports HTTPS and HTTP sites, with no runtime dependencies, no network access and no cloud sync.
 
 The extension interface is currently Chinese only. This document quotes every button and field name in its original Chinese, so you can follow along without reading Chinese.
 
@@ -10,7 +10,7 @@ The extension interface is currently Chinese only. This document quotes every bu
 
 You need the TOTP secret or `otpauth://` link that the website showed when you set up an authenticator app. Your website password and an existing six-digit code cannot replace the secret. Keep your old authenticator app and the site's recovery codes until the new entry is confirmed working.
 
-1. Download `local-2fa-fill-1.3.0-extension.zip` from [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) and unzip it to a permanent folder. Open `chrome://extensions`, turn on **Developer mode** (开发者模式), click **Load unpacked** (加载已解压的扩展程序) and select the unzipped `extension` folder. Click the puzzle-piece icon in the toolbar and pin **本地 2FA 填码**.
+1. Download `local-2fa-fill-1.4.0-extension.zip` from [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) and unzip it to a permanent folder. Open `chrome://extensions`, turn on **Developer mode** (开发者模式), click **Load unpacked** (加载已解压的扩展程序) and select the unzipped `extension` folder. Click the puzzle-piece icon in the toolbar and pin **本地 2FA 填码**.
 2. Open the website you want to use, click the extension icon, and create a master password of at least 12 characters. The master password cannot be recovered.
 3. Expand **添加 / 编辑账号配置** (Add / edit account). For a page at `https://login.example.com:8443/login`, enter `https://login.example.com:8443` as the site and `/login` as the path. Enter your login account for that website, paste the TOTP secret or `otpauth://` link into the secret field, leave the other fields at their defaults, and click **加密保存** (Encrypt and save).
 4. Sign in to the website and go to the authenticator-code step. Click the extension, unlock, check the account shown, click **确认账号并填入** (Confirm account and fill), then submit the form yourself. If six separate input boxes are not detected, edit the entry and choose **分格验证码** (Split code boxes).
@@ -27,6 +27,21 @@ Two optional fields are supported: merchant ID and userId. The merchant ID tells
 Code input type: choose **自动识别标准验证码框** (auto-detect) for a standard marked input. For six or eight single-character boxes with no standard attributes, choose **分格验证码（确认是 TOTP）**. If the page has several groups or a non-standard single box, enter an exact CSS selector such as `input.otp-digit`. Selectors may only target visible, editable, ordinary input boxes, never password fields. Filling is refused, with no fallback guessing, when a selector matches more than one group, matches nothing, is invalid, or the target already has a value.
 
 This is a configuration-driven approach and does not promise zero-configuration support for every page. Cross-origin iframes, Shadow DOM, canvas inputs, SMS and push codes are not supported. When the MFA step no longer shows the account, the extension does not guess who signed in on the previous step. You must check the merchant ID, email and userId yourself before confirming. Entries with the same site and email but different merchants are never picked for you.
+
+## Common Sites
+
+The origins below were checked against each site's real sign-in page. The code step only appears after signing in, so the "Status" column means an automated check against the page structure, not a completed login with a real account.
+
+| Site | Site field | Path | Code input | Status |
+|---|---|---|---|---|
+| Google Account | `https://accounts.google.com` | `/` | Single box, `totpPin` | Structure check passed; real login not tested |
+| Meta / Facebook sign-in | `https://www.facebook.com` | `/` | Single box, `approvals_code` | Structure check passed; real login not tested |
+| AWS console (root / IAM) | The regional subdomain in your address bar, for example `https://ap-southeast-2.signin.aws.amazon.com` | `/` | Single box, `mfaCode` | Structure check passed; real login not tested |
+| Airwallex | `https://www.airwallex.com` | `/app/login` | To be confirmed | Origin confirmed; the code step only appears after signing in |
+
+Notes: enter the sign-in email or user name in the account field. These sites no longer show an account input at the code step, so the extension lists the entries saved for that origin and you pick the right one. AWS uses a different sign-in subdomain per region, so copy the origin actually shown in the address bar; the IAM Identity Center entry point on `awsapps.com` has not been checked. Meta's Accounts Center redirects to `www.facebook.com` when signed out; Instagram and other entry points are outside this table.
+
+If nothing is detected, choose **分格验证码** (split boxes) in the entry or provide an exact CSS selector. Push approvals, SMS codes, passkeys and security keys are not TOTP and are not handled. Field-name detection covers common names (`otp`, `totp`, `2fa`, `otpCode`, `verificationCode`, `authCode` and similar) without hard-coding any single site, and deliberately leaves out names such as `security_code` that may be a card CVV. Passing these four sites does not mean every website works; try a new site once yourself before relying on it.
 
 ## Using HTTP Sites
 
@@ -61,7 +76,7 @@ Open the page that asks for a code, click the extension, enter the master passwo
 
 The extension reads visible username/email input boxes to help identify the account. When exactly one account is shown, only entries that match it exactly are listed. When the page shows no account or several, all entries for that site are listed and you pick. It never reads passwords or scans the page text to guess who you are, and it relies on the page account only when it matches a stored entry exactly.
 
-Supported inputs: standard `autocomplete="one-time-code"` boxes and common otp/totp/2fa/verification_code/auth_code fields, plus six or eight single-character boxes that share one parent element. The account, the URL and the input boxes are checked again right before every fill. Look-alike domains, HTTP or HTTPS origins without an entry, and subdomains or ports without an entry never match. A box that already has a value is not overwritten; clear it and retry. Codes are not filled during the last three seconds of a period; wait and retry.
+Supported inputs: standard `autocomplete="one-time-code"` boxes, the common code field names used by sign-in pages such as Google, Meta and AWS, plus six or eight single-character boxes that share one parent element. The account, the URL and the input boxes are checked again right before every fill. Look-alike domains, HTTP or HTTPS origins without an entry, and subdomains or ports without an entry never match. A box that already has a value is not overwritten; clear it and retry. Codes are not filled during the last three seconds of a period; wait and retry.
 
 Every fill is triggered by your click. The extension does not watch sites in the background and never submits a login form. The unlock lasts a fixed five minutes and is not extended by clicks. You can click **锁定** (Lock) at any time. The unlock is cleared when the browser session ends. Closing one window while Chrome keeps running in the background is not the end of the session.
 

@@ -79,6 +79,32 @@ try{
    await popup.locator('#site').fill('http://test.example.com:8060');await popup.locator('#httpWarning').waitFor({state:'visible'});
    await popup.locator('#site').fill('https://test.example.com');await popup.locator('#httpWarning').waitFor({state:'hidden'});
  });
+ await check('主流站点字段名：Google totpPin、Meta approvals_code、AWS mfaCode 可填',async()=>{
+   const cases=[
+     {origin:'https://accounts.google.com',account:'person@example.com',fields:'<input id="totpPin" name="Pin" type="tel" maxlength="6">'},
+     {origin:'https://www.facebook.com',account:'person@example.com',fields:'<input name="approvals_code" type="text" maxlength="6">'},
+     {origin:'https://ap-southeast-2.signin.aws.amazon.com',account:'root-account',fields:'<input id="mfaCode" name="mfaCode" type="tel" maxlength="6">'},
+   ];
+   for(const c of cases){
+     assert.equal((await send('save',{entry:{site:c.origin,account:c.account,secret}})).ok,true,c.origin);
+     await context.route(c.origin+'/**',r=>r.fulfill({contentType:'text/html',body:fixture(c.fields,'')}));
+     await page.goto(c.origin+'/step');await grant();
+     const s=await send('scan',{tabId});assert.equal(s.fields,1,c.origin);assert.equal(s.supported,true,c.origin);
+     const e=s.entries.find(x=>x.site===c.origin);assert.ok(e,c.origin);
+     assert.equal((await fill(e.id)).ok,true,c.origin);
+     assert.match(await page.locator('input[maxlength="6"]').inputValue(),/^\d{6}$/);
+   }
+   assert.equal(await page.evaluate(()=>window.submissions),0);
+ });
+ await check('AWS 区域子域不匹配其他来源；通用 code 与 security_code 不识别',async()=>{
+   await context.route('https://signin.aws.amazon.com/**',r=>r.fulfill({contentType:'text/html',body:fixture('<input id="mfaCode" name="mfaCode" maxlength="6">')}));
+   await page.goto('https://signin.aws.amazon.com/step');await grant();
+   assert.equal((await send('scan',{tabId})).entries.length,0);
+   for(const f of ['<input name="code" maxlength="6">','<input name="security_code" maxlength="6">','<input name="Pin" maxlength="6">']){
+     await page.setContent(fixture(f));
+     const r=await send('scan',{tabId});assert.equal(r.fields,0,f);assert.equal(r.supported,false,f);
+   }
+ });
  await check('专用六格选择器不影响其他 HTTPS 网站',async()=>{
    await page.goto('https://login.example.test/otp');await grant();await page.setContent(fixture('<div>'+Array.from({length:6},()=>'<input class="two-factor-verify-input" maxlength="1">').join('')+'</div>'));
    const r=await send('scan',{tabId});assert.equal(r.ok,true);assert.equal(r.fields,0);assert.equal(r.supported,false);
