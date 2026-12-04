@@ -117,7 +117,20 @@ try{
    const s=await send('scan',{tabId});assert.equal(s.supported,true);assert.equal(s.fields,6);assert.equal((await fill(e.id)).ok,true);
    assert.match(await page.locator('input[maxlength="1"]').evaluateAll(xs=>xs.map(x=>x.value).join('')),/^\d{6}$/);
  });
+ await check('正式持卡人后台结构：六个无标记输入格按配置填码',async()=>{
+   const origin='https://cards.firstfintech.co.uk';
+   const cells='<div>'+Array.from({length:6},()=>'<input type="text" maxlength="1">').join('')+'</div>';
+   await context.route(origin+'/**',r=>r.fulfill({contentType:'text/html',body:fixture(cells,'')}));
+   await page.goto(origin+'/#/login');await grant();
+   assert.equal((await send('save',{entry:{site:origin,path:'/',account:'cardholder@example.test',secret,otpMode:'split'}})).ok,true);
+   const s=await send('scan',{tabId});assert.equal(s.fields,6);assert.equal(s.supported,true);
+   const e=s.entries.find(e=>e.site===origin);assert.ok(e);
+   assert.equal((await fill(e.id)).ok,true);
+   assert.match(await page.locator('input[maxlength="1"]').evaluateAll(xs=>xs.map(x=>x.value).join('')),/^\d{6}$/);
+   assert.equal(await page.evaluate(()=>window.submissions),0);
+ });
  await check('配置选择器只填目标，错误或密码选择器拒绝',async()=>{
+   await page.goto('https://login.example.test/otp');await grant();
    const e=(await send('list')).entries.find(e=>e.merchantId==='M1');
    await page.setContent(fixture('<input class="my-otp"><input class="other"><input type="password" class="password-field">'));
    await send('save',{entry:{...e,secret,otpSelector:'input.my-otp'}});assert.equal((await fill(e.id)).ok,true);assert.match(await page.locator('.my-otp').inputValue(),/^\d{6}$/);assert.equal(await page.locator('.other').inputValue(),'');

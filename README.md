@@ -30,18 +30,21 @@ This is a configuration-driven approach and does not promise zero-configuration 
 
 ## Common Sites
 
-The origins below were checked against each site's real sign-in page. The code step only appears after signing in, so the "Status" column means an automated check against the page structure, not a completed login with a real account.
+The table separates a completed live login, automated checks against page structure, and cases still to be confirmed. A structure check is not a completed login with a real account.
 
-| Site | Site field | Path | Code input | Status |
-|---|---|---|---|---|
-| Google Account | `https://accounts.google.com` | `/` | Single box, `totpPin` | Structure check passed; real login not tested |
-| Meta / Facebook sign-in | `https://www.facebook.com` | `/` | Single box, `approvals_code` | Structure check passed; real login not tested |
-| AWS console (root / IAM) | The regional subdomain in your address bar, for example `https://ap-southeast-2.signin.aws.amazon.com` | `/` | Single box, `mfaCode` | Structure check passed; real login not tested |
-| Airwallex | `https://www.airwallex.com` | `/app/login` | To be confirmed | Origin confirmed; the code step only appears after signing in |
+| Site                     | Site field                                                                                             | Path         | Code input                   | Status                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ | ------------ | ---------------------------- | ------------------------------------------------------------- |
+| Google Account           | `https://accounts.google.com`                                                                          | `/`          | Single box, `totpPin`        | Structure check passed; real login not tested                 |
+| Meta / Facebook sign-in  | `https://www.facebook.com`                                                                             | `/`          | Single box, `approvals_code` | Structure check passed; real login not tested                 |
+| AWS console (root / IAM) | The regional subdomain in your address bar, for example `https://ap-southeast-2.signin.aws.amazon.com` | `/`          | Single box, `mfaCode`        | Structure check passed; real login not tested                 |
+| Airwallex                | `https://www.airwallex.com`                                                                            | `/app/login` | To be confirmed              | Origin confirmed; the code step only appears after signing in |
+| First Fintech cardholder | `https://cards.firstfintech.co.uk` | `/` | Six unmarked single-character boxes; choose **分格验证码** | Real fill and login passed on the live site |
 
 Notes: enter the sign-in email or user name in the account field. These sites no longer show an account input at the code step, so the extension lists the entries saved for that origin and you pick the right one. AWS uses a different sign-in subdomain per region, so copy the origin actually shown in the address bar; the IAM Identity Center entry point on `awsapps.com` has not been checked. Meta's Accounts Center redirects to `www.facebook.com` when signed out; Instagram and other entry points are outside this table.
 
-If nothing is detected, choose **分格验证码** (split boxes) in the entry or provide an exact CSS selector. Push approvals, SMS codes, passkeys and security keys are not TOTP and are not handled. Field-name detection covers common names (`otp`, `totp`, `2fa`, `otpCode`, `verificationCode`, `authCode` and similar) without hard-coding any single site, and deliberately leaves out names such as `security_code` that may be a card CVV. Passing these four sites does not mean every website works; try a new site once yourself before relying on it.
+The First Fintech cardholder login link is `https://cards.firstfintech.co.uk/#/login`. The `#/login` part is a browser route; leave it out of the site and path fields. Enter the login email and the TOTP secret supplied by the site, and select **分格验证码** (split code boxes). Using a separate Chrome profile and the provided test account, the extension filled the real MFA page, the site accepted the code, and the browser reached My cards. Test credentials and screenshots are kept outside this public repository.
+
+If nothing is detected, choose **分格验证码** (split boxes) in the entry or provide an exact CSS selector. Push approvals, SMS codes, passkeys and security keys are not TOTP and are not handled. Field-name detection covers common names (`otp`, `totp`, `2fa`, `otpCode`, `verificationCode`, `authCode` and similar) without hard-coding any single site, and deliberately leaves out names such as `security_code` that may be a card CVV. Results for these sites do not mean every website works; try a new site once yourself before relying on it.
 
 ## Using HTTP Sites
 
@@ -101,7 +104,7 @@ Update: back up, replace the files in the `extension` folder at the same locatio
 
 Node.js 22 or later. From the project root run `npm ci` and `npm test`. The browser acceptance suite is `npm run test:browser`. It uses `C:/Program Files/Google/Chrome/Application/chrome.exe` by default; set the `CHROME_PATH` environment variable for another path. The browser script uses the Extensions CDP test interface of Google Chrome 158 with a separate temporary profile. It loads the extension, triggers a real toolbar action to obtain activeTab, and drives the same popup UI in a separate tab. Your everyday Chrome data is not touched. `--enable-unsafe-extension-debugging` is used only for that isolated test process and is not needed for a normal install.
 
-Installing needs only the `extension` folder. Playwright in the repository is for development tests only and is not part of the extension. The project is published at https://github.com/lennon7c7/local-2fa-fill and is not on the Chrome Web Store.
+Installing needs only the `extension` folder. Playwright in the repository is for development tests only and is not part of the extension. The project is published at <https://github.com/lennon7c7/local-2fa-fill> and is not on the Chrome Web Store.
 
 ## Scope and License
 

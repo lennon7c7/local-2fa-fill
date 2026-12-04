@@ -30,7 +30,7 @@
 
 ## 主流站点配置
 
-下表的来源是按各站点真实登录页核对过的；验证码那一步要登录后才出现，所以“结论”一栏只代表按页面结构做的自动化验证，不等同于真实账号登录已通过。
+下表区分真实站完整登录、按页面结构的自动化验证和待确认项；不要把结构验证理解成真实账号登录通过。
 
 | 站点 | 站点栏填写 | 路径 | 验证码输入框 | 当前结论 |
 |---|---|---|---|---|
@@ -38,10 +38,13 @@
 | Meta / Facebook 登录 | `https://www.facebook.com` | `/` | 单框，`approvals_code` | 按结构验证通过；真实登录未测 |
 | AWS 控制台（root / IAM） | 地址栏里的区域子域，例如 `https://ap-southeast-2.signin.aws.amazon.com` | `/` | 单框，`mfaCode` | 按结构验证通过；真实登录未测 |
 | Airwallex | `https://www.airwallex.com` | `/app/login` | 待确认 | 来源已核实；验证码步骤需登录后才出现 |
+| First Fintech 持卡人后台 | `https://cards.firstfintech.co.uk` | `/` | 六个无标记单格，选「分格验证码」 | 正式站真实填码及登录通过 |
 
 配置要点：账号栏填登录邮箱或用户名。这几家在验证码步骤不再显示账号输入框，扩展会列出该来源下的候选项，由你核对后确认。AWS 按区域使用不同的登录子域，照地址栏实际显示的来源填写；IAM Identity Center 的 `awsapps.com` 入口尚未核对。Meta 的 Accounts Center 未登录时会跳到 `www.facebook.com`，Instagram 等其他入口不在上表范围。
 
-没有自动识别到时，在配置里选择「分格验证码」或填写精确的 CSS 选择器。推送确认、短信、Passkey 和安全密钥不是 TOTP，本扩展不处理。字段名识别覆盖常见写法（`otp`、`totp`、`2fa`、`otpCode`、`verificationCode`、`authCode` 等），不针对单个网站硬编码；刻意不把 `security_code` 这类可能是银行卡 CVV 的字段当成验证码。四个站点通过不代表兼容所有网站，没列出的站点请先自己试填一次再日常使用。
+First Fintech 持卡人后台的实际登录链接是 `https://cards.firstfintech.co.uk/#/login`，其中 `#/login` 是浏览器内路由，不填入站点或路径。配置登录邮箱和该站点给出的 TOTP 密钥，验证码框类型选「分格验证码」。在独立 Chrome 配置中已用本人提供的测试账号完成扩展填码、网站接受验证码、进入 My cards 的真实验收；测试凭据及截图不在公开仓库。
+
+没有自动识别到时，在配置里选择「分格验证码」或填写精确的 CSS 选择器。推送确认、短信、Passkey 和安全密钥不是 TOTP，本扩展不处理。字段名识别覆盖常见写法（`otp`、`totp`、`2fa`、`otpCode`、`verificationCode`、`authCode` 等），不针对单个网站硬编码；刻意不把 `security_code` 这类可能是银行卡 CVV 的字段当成验证码。表中站点的结果不代表兼容所有网站，没列出的站点请先自己试填一次再日常使用。
 
 ## 使用 HTTP 站点
 
