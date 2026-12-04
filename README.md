@@ -6,7 +6,7 @@
 
 准备好网站启用身份验证器时提供的 TOTP 密钥或 otpauth 链接。网站密码和六位动态码不能代替密钥；确认新配置可用前，请保留原认证器和网站恢复码。
 
-1. 下载源码 ZIP 并解压到固定文件夹。打开 Chrome 的 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选择解压后其中的 `extension` 文件夹。点浏览器工具栏的拼图图标，固定「本地 2FA 填码」。
+1. 在 [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) 下载 `local-2fa-fill-1.2.1-extension.zip` 并解压到固定文件夹。打开 Chrome 的 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选择解压后的 `extension` 文件夹。点浏览器工具栏的拼图图标，固定「本地 2FA 填码」。
 2. 打开目标网站，点击扩展图标，创建至少 12 个字符的主密码。主密码无法找回，请妥善保管。
 3. 展开「添加 / 编辑账号配置」。例如网址是 `https://login.example.com:8443/login`，站点填 `https://login.example.com:8443`，路径填 `/login`，账号填网站登录账号，密钥栏粘贴 TOTP 密钥或 otpauth 链接。其他字段一般保持默认，点击「加密保存」。
 4. 登录网站并进入身份验证器验证码页面，点击扩展并解锁，核对账号后点击「确认账号并填入」，再自行提交。六个独立输入格无法自动识别时，编辑配置并选择「分格验证码」。
@@ -77,8 +77,8 @@ TOTP 密钥来自站点最初启用身份验证器时的设置。已有的六位
 Node.js 22+。在项目根目录运行 `npm ci`、`npm test`。浏览器验收运行 `npm run test:browser`，默认使用本机 `C:/Program Files/Google/Chrome/Application/chrome.exe`；其他路径可用 `CHROME_PATH` 环境变量指定。浏览器脚本使用 Google Chrome 158 的 Extensions CDP 测试接口和独立临时 profile，自动加载扩展、触发真实工具栏动作获取 activeTab 权限，并在独立标签页驱动同一 popup UI；不会改用户日常 Chrome 数据。`--enable-unsafe-extension-debugging` 仅用于这个隔离测试进程，正常安装不需要。
 
 
-安装仅需 extension 文件夹。源码中的 Playwright 只用于开发测试，不打入扩展。项目没有推送远程仓库，也未发布商店或公网。
+安装仅需 extension 文件夹。源码中的 Playwright 只用于开发测试，不打入扩展。项目发布在 https://github.com/lennon7c7/local-2fa-fill ，未上架 Chrome 应用商店。
 
-## 公开到 GitHub
+## 范围与许可
 
 公开版仅支持 HTTPS，不支持 HTTP 内网项目。不要上传浏览器配置、备份、真实账号、TOTP 密钥或验证码。项目尚未指定许可证，公开代码本身不等于授予开源许可。
