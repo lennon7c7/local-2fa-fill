@@ -1,84 +1,85 @@
-# 本地 2FA 填码
+# Local 2FA Fill (本地 2FA 填码)
 
-给个人使用的 Chrome 扩展：按精确站点、可选路径和登录账号筛选 TOTP，点一次确认填入。密钥本地加密，解锁五分钟后锁定。当前版本 1.2.1，运行时无依赖、无网络、无云同步。
+[简体中文](README.zh-CN.md)
 
-## 第一次使用
+A Chrome extension for personal use. It picks the right TOTP entry by exact site, optional path and login account, and fills the code after one confirmation click. Secrets are encrypted on your device and the vault locks five minutes after unlocking. Current version 1.2.1: no runtime dependencies, no network access, no cloud sync.
 
-准备好网站启用身份验证器时提供的 TOTP 密钥或 otpauth 链接。网站密码和六位动态码不能代替密钥；确认新配置可用前，请保留原认证器和网站恢复码。
+The extension interface is currently Chinese only. This document quotes every button and field name in its original Chinese, so you can follow along without reading Chinese.
 
-1. 在 [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) 下载 `local-2fa-fill-1.2.1-extension.zip` 并解压到固定文件夹。打开 Chrome 的 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选择解压后的 `extension` 文件夹。点浏览器工具栏的拼图图标，固定「本地 2FA 填码」。
-2. 打开目标网站，点击扩展图标，创建至少 12 个字符的主密码。主密码无法找回，请妥善保管。
-3. 展开「添加 / 编辑账号配置」。例如网址是 `https://login.example.com:8443/login`，站点填 `https://login.example.com:8443`，路径填 `/login`，账号填网站登录账号，密钥栏粘贴 TOTP 密钥或 otpauth 链接。其他字段一般保持默认，点击「加密保存」。
-4. 登录网站并进入身份验证器验证码页面，点击扩展并解锁，核对账号后点击「确认账号并填入」，再自行提交。六个独立输入格无法自动识别时，编辑配置并选择「分格验证码」。
-5. 展开「管理与加密备份」，点击「下载加密备份」，将备份和主密码分开保管。每次新增或修改配置后重新备份。
+## First Time
 
-以后新增网站仍在「添加 / 编辑账号配置」中添加；修改已有配置，在「管理与加密备份」中点击对应项的「编辑配置」。网站登录密码由本人或浏览器填写。
+You need the TOTP secret or `otpauth://` link that the website showed when you set up an authenticator app. Your website password and an existing six-digit code cannot replace the secret. Keep your old authenticator app and the site's recovery codes until the new entry is confirmed working.
 
-## 新链接在哪里配置？
+1. Download `local-2fa-fill-1.2.1-extension.zip` from [Releases](https://github.com/lennon7c7/local-2fa-fill/releases) and unzip it to a permanent folder. Open `chrome://extensions`, turn on **Developer mode** (开发者模式), click **Load unpacked** (加载已解压的扩展程序) and select the unzipped `extension` folder. Click the puzzle-piece icon in the toolbar and pin **本地 2FA 填码**.
+2. Open the website you want to use, click the extension icon, and create a master password of at least 12 characters. The master password cannot be recovered.
+3. Expand **添加 / 编辑账号配置** (Add / edit account). For a page at `https://login.example.com:8443/login`, enter `https://login.example.com:8443` as the site and `/login` as the path. Enter your login account for that website, paste the TOTP secret or `otpauth://` link into the secret field, leave the other fields at their defaults, and click **加密保存** (Encrypt and save).
+4. Sign in to the website and go to the authenticator-code step. Click the extension, unlock, check the account shown, click **确认账号并填入** (Confirm account and fill), then submit the form yourself. If six separate input boxes are not detected, edit the entry and choose **分格验证码** (Split code boxes).
+5. Expand **管理与加密备份** (Manage and encrypted backup) and click **下载加密备份** (Download encrypted backup). Store the backup and the master password separately. Back up again after every change.
 
-打开目标网页 → 点工具栏扩展并解锁 → 展开「添加 / 编辑账号配置」。填写站点来源（协议、域名、端口）、路径、登录账号/邮箱、TOTP 密钥或 otpauth 链接，再点「加密保存」。可逐条增加，不限于已经验收的两个站点。已有项在「管理与加密备份」点「编辑配置」修改，不用删除重建。
+To add more websites later, use the same **添加 / 编辑账号配置** panel. To change an existing entry, click **编辑配置** (Edit) next to it under **管理与加密备份**. Website passwords are entered by you or your browser.
 
-支持商户号、userId。商户号用于区分同一站点同邮箱的不同配置，显示在候选项中供核对；userId 可作页面显示用户名时的匹配值。这些字段不自动填写登录表单。网站密码由本人或浏览器密码管理器填写，本扩展只管理 TOTP。
+## Where Do I Add a New Link?
 
-验证码框类型：标准带标记输入框选「自动识别」；无标准标记的六/八个单格输入选「分格验证码（确认是 TOTP）」。如页面有多个组或非标准单框，可填写精确的 CSS 选择器，例如 `input.otp-digit`；只允许定位到可见、可编辑的普通输入框，不会填密码框。选择器不唯一、找不到、写法错误或目标已有值都会拒绝误填，不会回退猜填。
+Open the target page, click the extension in the toolbar, unlock, and expand **添加 / 编辑账号配置**. Fill in the site origin (protocol, host, port), the path, the login account or email, and the TOTP secret or `otpauth://` link, then click **加密保存**. Add as many entries as you like. Existing entries are changed with **编辑配置**; you do not need to delete and recreate them.
 
-这是配置驱动的通用方案，不承诺所有网页零配置。跨域 iframe、Shadow DOM、canvas 输入、短信/推送等仍不支持。MFA 步骤不再显示账号时，扩展不会推测上一步身份，须本人核对商户号、邮箱和 userId 后确认填入。同站同邮箱不同商户不会自动代选。
+Two optional fields are supported: merchant ID and userId. The merchant ID tells apart entries that share the same site and email and is shown in the candidate list for you to check. The userId can be matched when the page displays it as the username. Neither field is typed into login forms, and website passwords are never stored here. This extension only manages TOTP.
 
+Code input type: choose **自动识别标准验证码框** (auto-detect) for a standard marked input. For six or eight single-character boxes with no standard attributes, choose **分格验证码（确认是 TOTP）**. If the page has several groups or a non-standard single box, enter an exact CSS selector such as `input.otp-digit`. Selectors may only target visible, editable, ordinary input boxes, never password fields. Filling is refused, with no fallback guessing, when a selector matches more than one group, matches nothing, is invalid, or the target already has a value.
 
+This is a configuration-driven approach and does not promise zero-configuration support for every page. Cross-origin iframes, Shadow DOM, canvas inputs, SMS and push codes are not supported. When the MFA step no longer shows the account, the extension does not guess who signed in on the previous step. You must check the merchant ID, email and userId yourself before confirming. Entries with the same site and email but different merchants are never picked for you.
 
-## 安装（约一分钟）
+## Installation (about a minute)
 
-1. 将交付 ZIP 解压到固定位置，例如 `D:\Tools\local-2fa`。扩展运行需要这个文件夹，请不要随后移动。
-2. 在 Chrome 地址栏打开 `chrome://extensions`，开启右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择解压目录中的 **extension** 文件夹（里面直接有 manifest.json）。
-4. 点击工具栏拼图图标，将「本地 2FA 填码」固定。也可试用 `Alt+Shift+Y`；快捷键被占用时在 `chrome://extensions/shortcuts` 调整。
+1. Unzip the package to a permanent location, for example `D:\Tools\local-2fa`. The extension runs from this folder, so do not move it afterwards.
+2. Open `chrome://extensions` in the Chrome address bar and turn on **开发者模式** (Developer mode) at the top right.
+3. Click **加载已解压的扩展程序** (Load unpacked) and select the **extension** folder inside the unzipped directory (the one that directly contains `manifest.json`).
+4. Click the puzzle-piece icon in the toolbar and pin **本地 2FA 填码**. You can also try `Alt+Shift+Y`; if that shortcut is taken, change it at `chrome://extensions/shortcuts`.
 
-这是开发者模式安装包，不是商店签名 CRX；不用把 ZIP 拖入 Chrome，也不用 npm 或运行脚本。支持 Chrome 120+ 所需 API，本机实际验收版本是 Google Chrome 158.0.8127.108，其他版本未逐一实测。组织管理的 Chrome 可能禁止加载开发扩展，这时须由组织管理员允许。
+This is a developer-mode package, not a store-signed CRX. Do not drag the ZIP into Chrome, and no npm or scripts are needed. It requires the APIs available from Chrome 120. The version tested here is Google Chrome 158.0.8127.108; other versions have not been tested individually. Chrome managed by an organization may block developer-mode extensions, in which case the organization's administrator has to allow it.
 
-## 首次配置
+## Initial Setup
 
-1. 打开 HTTPS 网页，再点工具栏扩展。设置至少 12 个字符的主密码，两次一致。主密码无法找回，请自行保管，不发给助手。
-2. 展开「添加 / 编辑账号配置」，填入精确站点，例如 `https://accounts.example.com`。不同子域名、端口是不同站点，需要分别配置。
-3. 路径填 `/` 匹配整个来源；填 `/login` 匹配 `/login` 与 `/login/...`，不匹配 `/login-other`。不要把含查询参数的完整链接填入站点栏。
-4. 账号填网页登录账号（精确匹配，区分大小写）。粘贴站点给出的 TOTP Base32 密钥，或原始 `otpauth://totp/...` 链接。此链接包含密钥，应同样保密。若是裸密钥，默认 SHA-1、6 位、30 秒，按站点要求调整；otpauth 链接中的参数优先。
-5. 点「加密保存」。马上在「管理与加密备份」下载备份，与主密码分开保管。
+1. Open an HTTPS page, then click the extension in the toolbar. Set a master password of at least 12 characters, twice. It cannot be recovered. Keep it to yourself.
+2. Expand **添加 / 编辑账号配置** and enter the exact site, for example `https://accounts.example.com`. A different subdomain or port is a different site and needs its own entry.
+3. The path `/` matches the whole origin. `/login` matches `/login` and `/login/...` but not `/login-other`. Do not paste a full link with query parameters into the site field.
+4. Enter the login account shown on the page (exact match, case-sensitive). Paste the TOTP Base32 secret the site gave you, or the raw `otpauth://totp/...` link. That link contains the secret and must be kept just as private. For a bare secret the defaults are SHA-1, 6 digits, 30 seconds; adjust them to what the site requires. Parameters inside an `otpauth://` link take priority.
+5. Click **加密保存**, then download a backup right away under **管理与加密备份** and keep it apart from the master password.
 
-TOTP 密钥来自站点最初启用身份验证器时的设置。已有的六位动态码不能反推出密钥。若站点不再显示密钥，请用原认证器登录后，按照该站点流程重新配置双重验证，并先保管恢复码。首次核对成功前保留原认证器。
+The TOTP secret comes from the site's original authenticator setup. An existing six-digit code cannot be turned back into a secret. If the site no longer shows the secret, sign in with your old authenticator, go through the site's flow to set up two-factor authentication again, and save the recovery codes first. Keep the old authenticator until the first successful check.
 
-## 日常使用
+## Daily Use
 
-打开需要验证码的页面 → 点扩展 → 输入主密码（已解锁则略过）→ 核对显示的站点、路径、账号 → 点「确认账号并填入」→ 在网页检查后自行提交。
+Open the page that asks for a code, click the extension, enter the master password (skip if already unlocked), check the site, path and account shown, click **确认账号并填入**, then check the page and submit it yourself.
 
-扩展读取可见的 username/email 输入框辅助识别账号；只有一个明确账号时，仅列完全一致项。网页没有账号或出现多个账号时，列出该站点的候选项，由你核对选择。不会读取密码或抓取页面全文推测身份；只有在网页显示与记录一致时，才依赖页面账号自动筛选。
+The extension reads visible username/email input boxes to help identify the account. When exactly one account is shown, only entries that match it exactly are listed. When the page shows no account or several, all entries for that site are listed and you pick. It never reads passwords or scans the page text to guess who you are, and it relies on the page account only when it matches a stored entry exactly.
 
-支持标准 `autocomplete="one-time-code"` 输入框和常见 otp/totp/2fa/verification_code/auth_code 字段；支持同一父元素内的六/八个单字符输入框。账号切换、页面跳转和字段情况会在每次填写前再次检查。相似域、未授权 HTTP、未配置子域不匹配。输入框已有值不覆盖；需要先清空，再重试。验证码最后三秒内暂不填入，等三秒后重试。
+Supported inputs: standard `autocomplete="one-time-code"` boxes and common otp/totp/2fa/verification_code/auth_code fields, plus six or eight single-character boxes that share one parent element. The account, the URL and the input boxes are checked again right before every fill. Look-alike domains, HTTP pages and subdomains without an entry never match. A box that already has a value is not overwritten; clear it and retry. Codes are not filled during the last three seconds of a period; wait and retry.
 
-每次填写由本人点击触发，不在后台监控所有站点，不自动提交登录表单。解锁有效期为固定五分钟，不随点击延长；可随时点「锁定」。浏览器会话结束会清除解锁信息（仅关闭一个窗口、但 Chrome 后台仍运行时不等于结束浏览器会话）。
+Every fill is triggered by your click. The extension does not watch sites in the background and never submits a login form. The unlock lasts a fixed five minutes and is not extended by clicks. You can click **锁定** (Lock) at any time. The unlock is cleared when the browser session ends. Closing one window while Chrome keeps running in the background is not the end of the session.
 
-## 备份、恢复、删除与更新
+## Backup, Restore, Delete and Update
 
-「下载加密备份」只导出 AES-GCM 加密的 JSON，包含账号和密钥的密文，仍须原主密码才能恢复。建议每次新增后备份。
+**下载加密备份** exports an AES-GCM encrypted JSON file holding the encrypted accounts and secrets. The original master password is still required to restore it. Back up after each addition.
 
-恢复：新浏览器安装扩展并先创建一个空库，选择加密备份，填写**备份原密码**，点恢复。恢复成功后，当前库使用备份原密码。为避免误覆盖，非空库拒绝恢复。管理列表中删除账号需要点两次确认；删除前先备份。没有主密码就无法读取备份。
+Restore: install the extension in the new browser and create an empty vault first. Select the encrypted backup, enter the **original master password of that backup**, and click **恢复备份** (Restore backup). After a successful restore the current vault uses the backup's original master password. To avoid accidental overwrites, restoring into a non-empty vault is refused. Deleting an entry from the management list takes two confirmations; back up first. Without the master password the backup cannot be read.
 
-更新：先备份，替换固定目录的 extension 文件，再在 `chrome://extensions` 点扩展的「重新加载」，保留同一个路径和扩展 ID。若异常，先停用扩展，继续原认证器。卸载扩展会删除浏览器中的保险库，必须先有可恢复备份。
+Update: back up, replace the files in the `extension` folder at the same location, then click **重新加载** (Reload) for the extension at `chrome://extensions`. Keep the same path so the extension ID stays the same. If something goes wrong, disable the extension and keep using your old authenticator. Uninstalling the extension deletes the vault from the browser, so have a restorable backup first.
 
-## 限制与排查
+## Limits and Troubleshooting
 
-- 不支持短信/邮件验证码、HOTP、推送确认、跨域 iframe、Shadow DOM、canvas 输入或其他非标准控件。本版没有提供手动复制动态码的入口。
-- 提示没有唯一输入框：切到真正的验证码步骤，再打开扩展；多个验证码框不会猜填。
-- 没有匹配账号：检查协议、子域名、端口、路径，以及页面账号是否与记录完全一致。隐藏/只读账号框不作为身份依据，核对候选列表。
-- 提示不能读取网页：先切回网页，重新点**工具栏扩展**获取临时 activeTab 授权。直接打开 popup.html 不是正常使用方式。
-- 网站拒绝验证码：检查密钥和 SHA 算法、位数、周期，确认电脑时间自动同步；不要连续重试触发站点锁号。
-- 密码忘记：没有重置后解开旧库的后门，使用原认证器或网站恢复码。
+- SMS and email codes, HOTP, push approvals, cross-origin iframes, Shadow DOM, canvas inputs and other non-standard controls are not supported. This version has no entry point for copying a code manually.
+- "No unique input box": switch to the actual code step and open the extension again. The extension never guesses between several code boxes.
+- No matching account: check the protocol, subdomain, port and path, and whether the account on the page matches the stored one exactly. Hidden or read-only account boxes are not used as identity evidence; check the candidate list.
+- "Cannot read the page": switch back to the page and click the **extension in the toolbar** again to get a temporary activeTab grant. Opening `popup.html` directly is not a supported way to use the extension.
+- The website rejects the code: check the secret and the SHA algorithm, digit count and period, and confirm your computer's clock is set automatically. Do not retry repeatedly and trigger the site's lockout.
+- Forgotten master password: there is no back door to unlock an old vault. Use your old authenticator or the site's recovery codes.
 
-## 开发与测试
+## Development and Tests
 
-Node.js 22+。在项目根目录运行 `npm ci`、`npm test`。浏览器验收运行 `npm run test:browser`，默认使用本机 `C:/Program Files/Google/Chrome/Application/chrome.exe`；其他路径可用 `CHROME_PATH` 环境变量指定。浏览器脚本使用 Google Chrome 158 的 Extensions CDP 测试接口和独立临时 profile，自动加载扩展、触发真实工具栏动作获取 activeTab 权限，并在独立标签页驱动同一 popup UI；不会改用户日常 Chrome 数据。`--enable-unsafe-extension-debugging` 仅用于这个隔离测试进程，正常安装不需要。
+Node.js 22 or later. From the project root run `npm ci` and `npm test`. The browser acceptance suite is `npm run test:browser`. It uses `C:/Program Files/Google/Chrome/Application/chrome.exe` by default; set the `CHROME_PATH` environment variable for another path. The browser script uses the Extensions CDP test interface of Google Chrome 158 with a separate temporary profile. It loads the extension, triggers a real toolbar action to obtain activeTab, and drives the same popup UI in a separate tab. Your everyday Chrome data is not touched. `--enable-unsafe-extension-debugging` is used only for that isolated test process and is not needed for a normal install.
 
+Installing needs only the `extension` folder. Playwright in the repository is for development tests only and is not part of the extension. The project is published at https://github.com/lennon7c7/local-2fa-fill and is not on the Chrome Web Store.
 
-安装仅需 extension 文件夹。源码中的 Playwright 只用于开发测试，不打入扩展。项目发布在 https://github.com/lennon7c7/local-2fa-fill ，未上架 Chrome 应用商店。
+## Scope and License
 
-## 范围与许可
-
-公开版仅支持 HTTPS，不支持 HTTP 内网项目。不要上传浏览器配置、备份、真实账号、TOTP 密钥或验证码。项目尚未指定许可证，公开代码本身不等于授予开源许可。
+The public version supports HTTPS only and does not support HTTP intranet projects. Never upload browser profiles, backups, real accounts, TOTP secrets or codes. No license has been chosen for this project yet; publishing the code does not by itself grant an open-source license.
